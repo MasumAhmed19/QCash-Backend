@@ -1,0 +1,32 @@
+import dotenv from "dotenv";
+
+dotenv.config();
+
+interface EnvConfig {
+  PORT: string;
+  DB_URI: string;
+  NODE_ENV: "development" | "production";
+  BCRYPT_SALT_ROUND:string;
+}
+
+const loadEnvVariables = (): EnvConfig => {
+  const requiredEnvVariable: string[] = [
+    "PORT",
+    "DB_URI",
+    "NODE_ENV",
+    "BCRYPT_SALT_ROUND",
+  ];
+  requiredEnvVariable.forEach((key) => {
+    if (!process.env[key]) {
+      throw new Error(`Missing required environement variable ${key}`);
+    }
+  });
+  return {
+    PORT: process.env.PORT as string,
+    DB_URI: process.env.DB_URI as string,
+    NODE_ENV: process.env.NODE_ENV as "development" | "production",
+    BCRYPT_SALT_ROUND: process.env.BCRYPT_SALT_ROUND as string
+  };
+};
+
+export const envVars: EnvConfig = loadEnvVariables();
