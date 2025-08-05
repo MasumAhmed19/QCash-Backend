@@ -1,5 +1,4 @@
 import { Router } from "express";
-import { UserControllers } from "../user/user.controller";
 import { checkAuth } from "../../middlewares/checkAuth";
 import { Role } from "../user/user.interface";
 import { AgentControllers } from "./agent.controller";

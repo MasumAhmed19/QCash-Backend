@@ -10,18 +10,17 @@ A secure and scalable digital wallet system API inspired by bKash/Nagad, built w
   - Secure password-based authentication
   - Auto wallet creation with ৳50 initial balance
 - **Transaction Capabilities**
-  - Add money to wallet
+  - Add money to wallet through bank account
   - Send money to other users
   - Withdraw through agents
   - View personal transaction history
 
 ### Agent Features
+- **Account Management**
+  - Register and login with phone number
 - **Service Provision**
   - Cash-in: Add money to user wallets
   - Cash-out: Process user withdrawals
-- **Business Tools**
-  - View transaction history
-  - Track commissions
 
 ### Admin Features
 - **Platform Management**
@@ -43,7 +42,7 @@ A secure and scalable digital wallet system API inspired by bKash/Nagad, built w
 
 ## 📦 Installation
 
-\`\`\`bash
+```bash
 # Clone the repository
 git clone https://github.com/MasumAhmed19/QCash-Backend.git
 
@@ -58,13 +57,13 @@ cp .env.example .env
 
 # Start development server
 npm run dev
-\`\`\`
+```
 
 ## 🔑 Environment Variables
 
-Create a \`.env\` file in the root directory:
+Create a `.env` file in the root directory:
 
-\`\`\`env
+```env
 PORT=9000
 DB_URI=mongodb://localhost:27017/qcash
 NODE_ENV=development
@@ -77,11 +76,11 @@ JWT_ACCESS_SECRET=secret
 JWT_ACCESS_EXPIRES=1d
 JWT_REFRESH_SECRET=R_secret
 JWT_REFRESH_EXPIRE=30d
-\`\`\`
+```
 
 ## 📁 Project Structure
 
-\`\`\`
+```
 src/
 ├── app/
 │   ├── config/
@@ -103,114 +102,159 @@ src/
 │       └── sendResponse.ts
 ├── app.ts
 └── server.ts
-\`\`\`
+```
 
-## 🔒 API Endpoints
+Sure! Here's a more polished and well-structured version of your `README.md` API documentation with better formatting, headers, and code blocks for readability:
 
-### Authentication
-\`\`\`typescript
-// Register User/Agent
-POST /api/auth/register
+---
+
+## 📌 API Endpoints
+
+### 🔐 Authentication
+
+#### ✅ Register (User or Agent)
+
+`POST /api/v1/user/register`
+
+```json
 {
   "phone": "+8801712345678",
   "password": "Secure123!@#",
   "name": "John Doe",
   "role": "USER" // or "AGENT"
 }
+```
 
-// Login
-POST /api/auth/login
+#### 🔑 Login
+
+`POST /api/v1/auth/login`
+
+```json
 {
   "phone": "+8801712345678",
   "password": "Secure123!@#"
 }
-\`\`\`
+```
 
-### User Operations
-\`\`\`typescript
-// Add Money
-POST /api/wallets/add
+---
+
+### 👤 User Operations
+
+#### 💳 Add Money
+
+`POST /api/v1/user/wallet/add`
+
+```json
 {
   "bankAccount": "1234567890",
   "amount": 1000
 }
+```
 
-// Send Money
-POST /api/wallets/send
+#### 💸 Send Money
+
+`POST /api/v1/user/wallet/send`
+
+```json
 {
   "toNumber": "+8801712345678",
   "amount": 500
 }
+```
 
-// Withdraw Money
-POST /api/wallets/withdraw
+#### 🏧 Withdraw Money
+
+`POST /api/v1/user/wallets/withdraw`
+
+```json
 {
   "agentNumber": "+8801712345678",
   "amount": 1000
 }
+```
 
-// View Transactions
-GET /api/transactions/me
-\`\`\`
+#### 📄 View Transactions
 
-### Agent Operations
-\`\`\`typescript
-// Cash In
-POST /api/agent/cash-in
+`GET /api/v1/user/transactions/me`
+
+---
+
+### 🧑‍💼 Agent Operations
+
+#### 💰 Cash In (To User)
+
+`POST /api/v1/agent/agent/cash-in`
+
+```json
 {
   "userPhone": "+8801712345678",
   "amount": 1000
 }
+```
 
-// Cash Out
-POST /api/agent/cash-out
+#### 💵 Cash Out (From User)
+
+`POST /api/v1/agent/cash-out`
+
+```json
 {
   "userPhone": "+8801712345678",
   "amount": 1000
 }
-\`\`\`
+```
 
-## 📊 Database Models
+---
 
-### User Model
-\`\`\`typescript
+## 🗃️ Database Models
+
+### 👥 User Model
+
+```ts
 interface IUser {
-    _id?: Types.ObjectId,
-    name: string,
-    email?: string,
-    phone: string,
-    password: string,
-    picture?: string
-    role: Role,
-    status: Status,
-    isVerified?: boolean,
-    transactions?: Types.ObjectId[],
+  _id?: Types.ObjectId;
+  name: string;
+  email?: string;
+  phone: string;
+  password: string;
+  picture?: string;
+  role: Role; // "USER" | "AGENT" | "ADMIN"
+  status: Status; // "ACTIVE" | "PENDING" | "BLOCKED"
+  isVerified?: boolean;
+  transactions?: Types.ObjectId[];
 }
-\`\`\`
+```
 
-### Wallet Model
-\`\`\`typescript
+---
+
+### 💼 Wallet Model
+
+```ts
 interface IWallet {
-    userId: Types.ObjectId,
-    balance: number,
-    status: WalletStatus,
+  userId: Types.ObjectId;
+  balance: number;
+  status: WalletStatus; // "ACTIVE" | "BLOCKED"
 }
-\`\`\`
+```
 
-### Transaction Model
-\`\`\`typescript
+---
+
+### 🔁 Transaction Model
+
+```ts
 interface ITransaction {
-    _id: Types.ObjectId,
-    from?: Types.ObjectId,
-    to?: Types.ObjectId,
-    type: TransactionType,
-    amount: Number,
-    status: TransactionStatus,
-    initiator: Types.ObjectId,
-    fee?: number,
-    commission?: number,
+  _id: Types.ObjectId;
+  from?: Types.ObjectId;       // Sender (optional)
+  to?: Types.ObjectId;         // Receiver (optional)
+  type: TransactionType;       // "ADD_MONEY" | "SEND" | "WITHDRAW" | "CASH_IN" | "CASH_OUT"
+  amount: number;
+  status: TransactionStatus;   // "PENDING" | "COMPLETE" | "REVERSED"
+  initiator: Types.ObjectId;   // Who triggered it
+  fee?: number;
+  commission?: number;
 }
-\`\`\`
+```
+
+
 
 ## 🔐 Security Features
 
@@ -231,14 +275,6 @@ interface ITransaction {
    - Zod schema validation
    - Request sanitization
 
-## 🧪 Testing
-
-### Using Postman
-
-1. Import the collection: \`docs/QCash-API.postman_collection.json\`
-2. Set up environment variables:
-   - \`BASE_URL\`: \`http://localhost:9000\`
-   - \`TOKEN\`: \`[your-jwt-token]\`
 
 ### Example Test Flow
 
@@ -248,48 +284,3 @@ interface ITransaction {
 4. Send money to another user
 5. View transaction history
 
-## 🔄 Business Logic Highlights
-
-- **Auto Wallet Creation**: New users get a wallet with ৳50 initial balance
-- **Role Restrictions**: Strict role-based action control
-- **Transaction Flow**: 
-  1. Validate sender's balance
-  2. Check recipient existence
-  3. Process transaction in atomic operation
-  4. Update both wallets
-  5. Create transaction record
-
-## 📝 Optional Enhancements
-
-- [ ] Email verification system
-- [ ] Two-factor authentication
-- [ ] Transaction limits
-- [ ] Agent commission system
-- [ ] Automated testing suite
-- [ ] Rate limiting
-- [ ] API documentation with Swagger
-
-## 👤 Author
-
-Masum Ahmed
-- GitHub: [@MasumAhmed19](https://github.com/MasumAhmed19)
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE.md](LICENSE.md) file for details.
-
----
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create your feature branch (\`git checkout -b feature/AmazingFeature\`)
-3. Commit your changes (\`git commit -m 'Add some AmazingFeature'\`)
-4. Push to the branch (\`git push origin feature/AmazingFeature\`)
-5. Open a Pull Request
-
----
-
-For detailed API documentation and additional information, please refer to our [Wiki](https://github.com/MasumAhmed19/QCash-Backend/wiki).
-
-For support or questions, please [open an issue](https://github.com/MasumAhmed19/QCash-Backend/issues).
