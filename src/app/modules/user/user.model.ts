@@ -3,7 +3,7 @@ import { IUser, Role, Status } from "./user.interface";
 
 const userSchema = new Schema<IUser>(
   {
-    name: { type: String },
+    name: { type: String, require: true },
     email: { type: String },
     phone: {
       type: String,
@@ -17,6 +17,9 @@ const userSchema = new Schema<IUser>(
       },
     }, // mandatory
     password: { type: String, required: true }, // mandatory
+    nidNumber: {type: String},
+    presentAddress: {type: String},
+    per: {type: String},
     role: {
       type: String,
       enum: Object.values(Role),
@@ -29,10 +32,14 @@ const userSchema = new Schema<IUser>(
     },
     picture: { type: String },
     isVerified: { type: Boolean, default: false }, // can be verified after NID verification
-    transactions: {
+    transactions: [{
       type: Schema.Types.ObjectId,
       ref: "Transaction",
-    },
+    }],
+    wallet:{
+      type:Schema.Types.ObjectId,
+      ref:"Wallet"
+    }
   },
   {
     timestamps: true,

@@ -1,9 +1,9 @@
 import { NextFunction, Request, Response } from "express"
-import { AnyZodObject } from "zod"
+import { ZodObject } from "zod"
 
-export const validateRequest = (zodSchema: AnyZodObject) => async (req: Request, res: Response, next: NextFunction) => {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const validateRequest = (zodSchema:ZodObject<any> ) => async (req: Request, res: Response, next: NextFunction) => {
     try {
-        // req.body =JSON.parse(req.body.data || {}) || req.body
         if (req.body.data) {
             req.body = JSON.parse(req.body.data)
         }

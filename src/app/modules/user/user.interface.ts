@@ -17,11 +17,15 @@ export interface IUser {
     _id?:Types.ObjectId,
     name: string,
     email?: string,
-    phone: string, // mandatory
+    phone: string, // mandatory - for login
+    presentAddress?: string,
+    permanentAddress?: string,
+    nidNumber?: string,
     password: string, // mandatory
     picture?:string
     role: Role,
     status: Status,
     isVerified?: boolean, // can be verified after NID verification
     transactions?: Types.ObjectId[],
+    wallet?: Types.ObjectId
 }
