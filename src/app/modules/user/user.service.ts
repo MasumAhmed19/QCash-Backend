@@ -1,5 +1,5 @@
 import AppError from "../../errorHelpers/AppError";
-import { IUser, Role, Status } from "./user.interface";
+import { IUser, Role} from "./user.interface";
 import { User } from "./user.model";
 import httpStatus from "http-status-codes";
 import bcryptjs from "bcryptjs";
@@ -38,6 +38,7 @@ const createUser = async (payload: Partial<IUser>) => {
   // step 1: create user
   const user = await User.create({
     phone,
+    role,
     password: hashedPassword,
     ...rest,
   });
@@ -57,6 +58,7 @@ const createUser = async (payload: Partial<IUser>) => {
 
   const finalUser = await User.findById(user._id).populate("wallet").lean();
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   if (finalUser) {
     delete (finalUser as any).password;
   }
@@ -64,16 +66,6 @@ const createUser = async (payload: Partial<IUser>) => {
   return finalUser;
 };
 
-const getAllUser = async () => {
-  const users = await User.find({});
-  const totalUsers = await User.countDocuments();
-  return {
-    data: users,
-    meta: {
-      total: totalUsers,
-    },
-  };
-};
 
 const addMoney = async (bankAccount: string, phone: string, amount: number) => {
   const session = await mongoose.startSession();
@@ -97,6 +89,10 @@ const addMoney = async (bankAccount: string, phone: string, amount: number) => {
 
     if (!wallet) {
       throw new AppError(httpStatus.NOT_FOUND, "Wallet is not found");
+    }
+
+    if(wallet.status === WalletStatus.BLOCKED){
+      throw new AppError(httpStatus.NOT_ACCEPTABLE, "Wallet is blocked");
     }
 
     // step 2: update wallet balance
@@ -148,6 +144,11 @@ const withdraw = async (agentNumber: string, phone: string, amount: number) => {
   session.startTransaction();
 
   try {
+    // step 0: user cannot transactioned between himself
+    if(phone === agentNumber){
+      throw new AppError(httpStatus.BAD_REQUEST, "You cannot transactioned between yourself");
+    }
+
     // step 1: find user
     const user = await User.findOne({ phone });
     if (!user) {
@@ -180,8 +181,17 @@ const withdraw = async (agentNumber: string, phone: string, amount: number) => {
     if (!userWallet) {
       throw new AppError(httpStatus.NOT_FOUND, "User wallet is not found");
     }
+
+    if(userWallet.status === WalletStatus.BLOCKED){
+      throw new AppError(httpStatus.NOT_ACCEPTABLE, "User wallet is blocked");
+    }
+
     if (!agentWallet) {
       throw new AppError(httpStatus.NOT_FOUND, "Agent wallet is not found");
+    }
+
+    if(agentWallet.status === WalletStatus.BLOCKED){
+      throw new AppError(httpStatus.NOT_ACCEPTABLE, "Agent wallet is blocked");
     }
 
     // step 4: check balance is less than agent wallets balance
@@ -256,6 +266,11 @@ const sendMoney = async (toNumber: string, phone: string, amount: number) => {
   session.startTransaction();
 
   try {
+     // step 0: user cannot transactioned between himself
+    if(phone === toNumber){
+      throw new AppError(httpStatus.BAD_REQUEST, "You cannot transactioned between yourself");
+    }
+
     // step 1: find user
     const user = await User.findOne({ phone });
     if (!user) {
@@ -289,9 +304,20 @@ const sendMoney = async (toNumber: string, phone: string, amount: number) => {
     if (!userWallet) {
       throw new AppError(httpStatus.NOT_FOUND, "User wallet is not found");
     }
+
+    if(userWallet.status === WalletStatus.BLOCKED){
+      throw new AppError(httpStatus.NOT_ACCEPTABLE, "User wallet is blocked");
+    }
+
     if (!toUserWallet) {
       throw new AppError(httpStatus.NOT_FOUND, "Receiver wallet is not found");
     }
+
+     if(toUserWallet.status === WalletStatus.BLOCKED){
+      throw new AppError(httpStatus.NOT_ACCEPTABLE, "To User wallet is blocked");
+    }
+
+
 
     // step 4: check balance is less than user wallets balance or not
     if (!isValidTransfer(amount, userWallet.balance)) {
@@ -390,7 +416,6 @@ const transaction = async (phone: string) => {
 
 export const UserService = {
   createUser,
-  getAllUser,
   addMoney,
   withdraw,
   sendMoney,

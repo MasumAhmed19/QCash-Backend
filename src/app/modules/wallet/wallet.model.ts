@@ -1,4 +1,4 @@
-import { model, Schema, Types } from "mongoose";
+import { model, Schema} from "mongoose";
 import { IWallet, WalletStatus } from "./wallet.interface";
 
 const WallerSchema = new Schema<IWallet>(

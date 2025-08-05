@@ -12,6 +12,10 @@ const loadEnvVariables = () => {
         "DB_URI",
         "NODE_ENV",
         "BCRYPT_SALT_ROUND",
+        "JWT_ACCESS_SECRET",
+        "JWT_ACCESS_EXPIRES",
+        "JWT_REFRESH_SECRET",
+        "JWT_REFRESH_EXPIRE",
     ];
     requiredEnvVariable.forEach((key) => {
         if (!process.env[key]) {
@@ -22,7 +26,11 @@ const loadEnvVariables = () => {
         PORT: process.env.PORT,
         DB_URI: process.env.DB_URI,
         NODE_ENV: process.env.NODE_ENV,
-        BCRYPT_SALT_ROUND: process.env.BCRYPT_SALT_ROUND
+        BCRYPT_SALT_ROUND: process.env.BCRYPT_SALT_ROUND,
+        JWT_ACCESS_SECRET: process.env.JWT_ACCESS_SECRET,
+        JWT_ACCESS_EXPIRES: process.env.JWT_ACCESS_EXPIRES,
+        JWT_REFRESH_SECRET: process.env.JWT_REFRESH_SECRET,
+        JWT_REFRESH_EXPIRE: process.env.JWT_REFRESH_EXPIRE,
     };
 };
 exports.envVars = loadEnvVariables();

@@ -3,7 +3,6 @@ import { catchAsync } from "../../utils/catchAsync";
 import { UserService } from "./user.service";
 import { sendResponse } from "../../utils/sendResponse";
 import httpStatus from 'http-status-codes'
-import { User } from "./user.model";
 
 
 
@@ -15,18 +14,6 @@ const createUser = catchAsync(async( req:Request, res:Response)=>{
         statusCode: httpStatus.CREATED,
         message:"User Created Successfully",
         data: user
-    })
-})
-
-const getAllUser = catchAsync(async( req:Request, res:Response)=>{
-    const users= await UserService.getAllUser();
-
-    sendResponse(res,{
-        success:true,
-        statusCode: httpStatus.OK,
-        message:"All User Retrieve Successfully",
-        data: users.data,
-        meta: users.meta
     })
 })
 
@@ -91,7 +78,6 @@ const transaction = catchAsync(async (req: Request, res: Response)=>{
 
 export const UserControllers = {
     createUser,
-    getAllUser,
     addMoney,
     withdraw,
     sendMoney,

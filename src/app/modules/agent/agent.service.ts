@@ -15,12 +15,17 @@ import { WalletStatus } from "../wallet/wallet.interface";
 const cashIn = async (
   agentPhone: string,
   userPhone: string,
-  amount: Number
+  amount: number
 ) => {
   const session = await mongoose.startSession();
   session.startTransaction();
 
   try {
+    // step 0: user cannot transactioned between himself
+    if(agentPhone === userPhone){
+      throw new AppError(httpStatus.BAD_REQUEST, "You cannot transactioned between yourself");
+    }
+
     // step 1: Agent find
     const agent = await User.findOne({ phone: agentPhone });
     if (!agent) {
@@ -49,16 +54,16 @@ const cashIn = async (
     if (!userWallet) {
       throw new AppError(httpStatus.NOT_FOUND, "User wallet is not found");
     }
-    if(userWallet?.status === WalletStatus.BLOCKED){
+    if(userWallet.status === WalletStatus.BLOCKED){
         throw new AppError(httpStatus.NOT_ACCEPTABLE, "User is blocked. Please emailed the authority");
-    }
-
-    if(agentWallet?.status === WalletStatus.BLOCKED){
-        throw new AppError(httpStatus.NOT_ACCEPTABLE, "Agent is blocked. Please emailed the authority");
     }
     if (!agentWallet) {
       throw new AppError(httpStatus.NOT_FOUND, "Agent wallet is not found");
     }
+    
+      if(agentWallet.status === WalletStatus.BLOCKED){
+          throw new AppError(httpStatus.NOT_ACCEPTABLE, "Agent is blocked. Please emailed the authority");
+      }
 
     // step 4: check the transfer amount is valid or not
     if (!isValidTransfer(amount, agentWallet.balance)) {
@@ -127,12 +132,18 @@ const cashIn = async (
 const cashOut = async (
   agentPhone: string,
   userPhone: string,
-  amount: Number
+  amount: number
 ) => {
   const session = await mongoose.startSession();
   session.startTransaction();
 
   try {
+    // step 0: user cannot transactioned between himself
+    if(agentPhone === userPhone){
+      throw new AppError(httpStatus.BAD_REQUEST, "You cannot transactioned between yourself");
+    }
+
+
     // step 1: Agent find
     const agent = await User.findOne({ phone: agentPhone });
     if (!agent) {

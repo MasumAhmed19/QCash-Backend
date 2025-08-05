@@ -1,3 +1,3 @@
-export const isValidTransfer = (sendBalance:Number, senderBalance:Number) => {
+export const isValidTransfer = (sendBalance:number, senderBalance:number) => {
     return sendBalance <= senderBalance ;
 }

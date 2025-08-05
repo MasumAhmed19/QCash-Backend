@@ -19,7 +19,7 @@ export interface ITransaction{
     from?: Types.ObjectId,
     to?: Types.ObjectId,
     type: TransactionType,
-    amount: Number,
+    amount: number,
     status: TransactionStatus,
     initiator: Types.ObjectId // who triggered the transaction
     fee?: number,

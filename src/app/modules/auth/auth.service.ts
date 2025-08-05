@@ -3,7 +3,6 @@ import { IUser, Status } from "../user/user.interface";
 import { User } from "../user/user.model";
 import httpStatus from "http-status-codes";
 import bcryptjs from "bcryptjs";
-import { envVars } from "../../config/env";
 import { createUserToken } from "../../utils/userToken";
 
 const credentialLogin = async (payload: Partial<IUser>) => {
@@ -30,6 +29,7 @@ const credentialLogin = async (payload: Partial<IUser>) => {
   const userToken = createUserToken(isUserExits);
 
   // delete isUserExit.password;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { password: pass, ...res } = isUserExits.toObject();
 
   return {

@@ -17,7 +17,7 @@ const catchAsync_1 = require("../../utils/catchAsync");
 const user_service_1 = require("./user.service");
 const sendResponse_1 = require("../../utils/sendResponse");
 const http_status_codes_1 = __importDefault(require("http-status-codes"));
-const createUser = (0, catchAsync_1.catchAsync)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
+const createUser = (0, catchAsync_1.catchAsync)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const user = yield user_service_1.UserService.createUser(req.body);
     (0, sendResponse_1.sendResponse)(res, {
         success: true,
@@ -26,6 +26,54 @@ const createUser = (0, catchAsync_1.catchAsync)((req, res, next) => __awaiter(vo
         data: user
     });
 }));
+const addMoney = (0, catchAsync_1.catchAsync)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const { bankAccount, amount } = req.body;
+    const { phone } = req.user;
+    const result = yield user_service_1.UserService.addMoney(bankAccount, phone, amount);
+    (0, sendResponse_1.sendResponse)(res, {
+        success: true,
+        statusCode: http_status_codes_1.default.OK,
+        message: "Money added successfully",
+        data: result
+    });
+}));
+const withdraw = (0, catchAsync_1.catchAsync)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const { agentNumber, amount } = req.body;
+    const { phone } = req.user;
+    const result = yield user_service_1.UserService.withdraw(agentNumber, phone, amount);
+    (0, sendResponse_1.sendResponse)(res, {
+        success: true,
+        statusCode: http_status_codes_1.default.OK,
+        message: "Money withdraw successfully",
+        data: result
+    });
+}));
+const sendMoney = (0, catchAsync_1.catchAsync)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const { toNumber, amount } = req.body;
+    const { phone } = req.user;
+    const result = yield user_service_1.UserService.sendMoney(toNumber, phone, amount);
+    (0, sendResponse_1.sendResponse)(res, {
+        success: true,
+        statusCode: http_status_codes_1.default.OK,
+        message: "Money withdraw successfully",
+        data: result
+    });
+}));
+const transaction = (0, catchAsync_1.catchAsync)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const { phone, role } = req.user;
+    const result = yield user_service_1.UserService.transaction(phone);
+    (0, sendResponse_1.sendResponse)(res, {
+        success: true,
+        statusCode: http_status_codes_1.default.OK,
+        message: `${role}'s Transaction history retrieve`,
+        data: result.data,
+        meta: result.meta
+    });
+}));
 exports.UserControllers = {
-    createUser
+    createUser,
+    addMoney,
+    withdraw,
+    sendMoney,
+    transaction
 };

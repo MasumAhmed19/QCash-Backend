@@ -4,7 +4,7 @@ exports.User = void 0;
 const mongoose_1 = require("mongoose");
 const user_interface_1 = require("./user.interface");
 const userSchema = new mongoose_1.Schema({
-    name: { type: String },
+    name: { type: String, require: true },
     email: { type: String },
     phone: {
         type: String,
@@ -18,6 +18,9 @@ const userSchema = new mongoose_1.Schema({
         },
     }, // mandatory
     password: { type: String, required: true }, // mandatory
+    nidNumber: { type: String },
+    presentAddress: { type: String },
+    permanentAddress: { type: String },
     role: {
         type: String,
         enum: Object.values(user_interface_1.Role),
